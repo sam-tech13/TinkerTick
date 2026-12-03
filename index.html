@@ -35,6 +35,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            -webkit-app-region: drag; /* Lets us drag the frameless window by the header */
         }
 
 
@@ -43,7 +44,7 @@
             margin: 0; 
             font-size: 1.15rem;
             font-weight: 600;
-            color: #d4a359
+            color: #d4a359;
         }
 
 
@@ -58,7 +59,7 @@
         }
 
 
-        .status-error {  /* Styles the word 'Error' */
+        .status-err {  /* Styles the word 'Error' */
             color: #e05a5a;
             font-weight: 600;
         }
@@ -69,9 +70,10 @@
         .top-actions {   
             display: flex; 
             align-items: center;
+            -webkit-app-region: no-drag; /* Makes header buttons clickable */
         }
 
-        .top-actions-button { 
+        .top-actions button { 
             background: #221c2e;
             color: #d4a359;
             border: 1px solid #5a4221;
@@ -88,6 +90,65 @@
             background: #5a4221;
             color: #fff;
         }
+
+        /* Project dropdown and Window Controls */ 
+        .project-select {
+            background: #121018;
+            color: #d4a359;
+            border: 1px solid #5a4221;
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 0.85rem;
+            margin-right: 4px;
+            outline: none;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+            margin-left: 14px;
+        }
+
+        .window-controls button { 
+            width: 28px;
+            height: 26px;
+            padding: 0;
+            margin-left: 0;
+        }
+
+        #winCloseBtn:hover {
+            background: #a83232;
+            border-color: #e05a5a;
+        }
+
+        /* Left Navigation Side Bar */ 
+        .sidebar{ 
+            width: 170px;
+            background: #15121c; 
+            border-right: 2px solid #3d2d18;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-rail {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #a09070;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding:8px 12px;
+            text-align: left;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        
     
 
         .workspace {   /* Styles the main middle area below the header */
@@ -136,7 +197,7 @@
             border: 1px solid #3d2d18;
             border-radius: 4px;
             padding: 4px 10px;
-            font-size: 0.8 rem;
+            font-size: 0.8rem;
             cursor: pointer;
         }
 
@@ -311,7 +372,7 @@
 
         .metrics-panel h3 {
             margin: 0 0 12px;
-            font-size: rem;
+            font-size: 1rem;
             color: #d4a359;
         }
 
@@ -360,109 +421,108 @@
 
 <!-- HTML CODE-->
     <body>
+        <body>
 
-
-        <header>
-            <h1>TinkerTick</h1>
+    <header>
+        <h1>TinkerTick</h1>
+        <div class="top-actions">
             <span class="status">Status: <span id="engineStatus" class="status-ok">Ready</span></span>
             <button type="button" id="runBtn">Run</button>
-            <button type="button" id="buildBtn">Build</btn>
+            <button type="button" id="buildBtn">Build</button>
             <button type="button" id="formatBtn">Format</button>
-                     </header>
+        </div>
+    </header>
 
 
-                     <div class="workspace">
-                        <div class="editor-panel"> 
+    <div class="workspace">
+        <div class="editor-panel"> 
 
-                            <!-- File tabs at the top of the editor-->
-                             <div class="editor-tabs">
-                                <div id="tabList" class="tab-list"></div>
-                                <button type="button" class="tab-add" id="newTabBtn" title="New File">+</button>
-                             </div>
+            <!-- File tabs at the top of the editor-->
+            <div class="editor-tabs">
+                <div id="tabList" class="tab-list"></div>
+                <button type="button" class="tab-add" id="newTabBtn" title="New File">+</button>
+            </div>
 
-                            <h3>Source Code</h3>
+            <h3>Source Code</h3>
 
-                            <textarea id="codeEditor" class="code-input" spellcheck="false">function greet(name)  {
-                                console.log(`Hello, ${name}!`);
-                            }
-                            
-                            
-                            for (let i= 0; i < 5; i++) {   
-                                greet("Inventor");   
-                            }
-
-                           </textarea>
+            <textarea id="codeEditor" class="code-input" spellcheck="false">function greet(name) {
+    console.log(`Hello, ${name}!`);
+}
 
 
-                           <!-- COMPANION ASSIST BOX BELOW THE EDITOR-->
-                            <div class="companion-panel">
-                                <div class="companion-avatar">⚙️</div>
-                                <div class="companion-speech" id="ineffaSpeech">Another invention? Let's make it extra special, hm? ✨ </div>
-                            </div>
-                        </div>
-
-                        <!-- Canvas Engine + Bottom Overview Cards-->
-                        <div class="center-column"> 
-                        <div class="canvas-panel">
+for (let i = 0; i < 5; i++) {   
+    greet("Inventor");   
+}</textarea>
 
 
-                            <!-- <canvas> creates a blank 420 x 420 pixel drawing board that JS can paint graphics into-->
-                            <canvas id="engineCanvas" width="420" height="420"></canvas>
-                        </div>   
-
-                        <div class="bottom-cards">
-                            <div class="card">
-                                <div class="card-title">Project Overview</div>
-                                <p class ="card-desc">AST distribution breakdown active</p>
-                                <div class="progress-track">
-                                    <div id="healthBar" class="progress-fill"></div>
-                                </div>
-                                <span class="health-label">Code Health: <span id="healthText" class="status-ok">92%</span></span>
-                            </div>
-                            
-
-                            <div class="card">
-                                <div class="card-title">Diagnostics</div>
-                                <p id="diagnosticMsg" class="diag-ok">No syntax errors detected.</p>
-                            </div>
-                        </div>
+            <!-- COMPANION ASSIST BOX BELOW THE EDITOR-->
+            <div class="companion-panel">
+                <div class="companion-avatar">⚙️</div>
+                <div class="companion-speech" id="ineffaSpeech">Another invention? Let's make it extra special, hm? ✨</div>
+            </div>
+        </div>
 
 
+        <!-- Canvas Engine + Bottom Overview Cards-->
+        <div class="center-column"> 
+            <div class="canvas-panel">
+                <!-- <canvas> creates a blank 420 x 420 pixel drawing board that JS can paint graphics into-->
+                <canvas id="engineCanvas" width="420" height="420"></canvas>
+            </div>   
 
-                        <div class="metrics-panel">
-                            <h3>Diagnostics</h3>
+            <div class="bottom-cards">
+                <div class="card">
+                    <div class="card-title">Project Overview</div>
+                    <p class="card-desc">AST distribution breakdown active</p>
+                    <div class="progress-track">
+                        <div id="healthBar" class="progress-fill"></div>
+                    </div>
+                    <span class="health-label">Code Health: <span id="healthText" class="status-ok">92%</span></span>
+                </div>
 
-                            <div class="metric-card">
-                                <div class="metric-label">Functions</div>
-                                <div class="metric-value" id="functionCount">0</div>
-                        </div>
+                <div class="card">
+                    <div class="card-title">Diagnostics</div>
+                    <p id="diagnosticMsg" class="diag-ok">No syntax errors detected.</p>
+                </div>
+            </div>
+        </div>
 
-                        <div class="metric-card">
-                            <div class="metric-label">Loops</div>
-                            <div class="metric-value" id="loopCount">0</div>
-                            </div>
 
-                            <div class="metric-card">
-                                <div class="metric-label">Complexity</div>
-                                <div class="metric-value" id="complexityScore">Low</div>
-                            </div>
+        <div class="metrics-panel">
+            <h3>Diagnostics</h3>
 
-                            <div class="metric-card">
-                                <div class="metric-label">Memory</div>
-                                <div class="metric-value" id="memoryUsage">34%</div>
-                            </div>
+            <div class="metric-card">
+                <div class="metric-label">Functions</div>
+                <div class="metric-value" id="functionCount">0</div>
+            </div>
 
-                            <div class="metric-card">
-                                <div class="metric-label">AST Breakdown</div>
-                                <div class="ast-summary" id="astSummary">Parsing tree...</div>
-                            </div>
+            <div class="metric-card">
+                <div class="metric-label">Loops</div>
+                <div class="metric-value" id="loopCount">0</div>
+            </div>
 
-                            <div class="metric-card">
-                                <div class="metric-label">Cursor Position</div>
-                                <div class="cursor-pos" id="cursorPos">Line 1, Column 1</div>
-                            </div>
-                        </div>
-                     </div>
+            <div class="metric-card">
+                <div class="metric-label">Complexity</div>
+                <div class="metric-value" id="complexityScore">Low</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Memory</div>
+                <div class="metric-value" id="memoryUsage">34%</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">AST Breakdown</div>
+                <div class="ast-summary" id="astSummary">Parsing tree...</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Cursor Position</div>
+                <div class="cursor-pos" id="cursorPos">Line 1, Column 1</div>
+            </div>
+        </div>
+    </div>                        
+
 
 
 
@@ -838,3 +898,5 @@
                         </body>
                         </html>
 
+
+                        
