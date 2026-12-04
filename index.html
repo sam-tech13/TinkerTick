@@ -470,22 +470,46 @@ for (let i = 0; i < 5; i++) {
                 <canvas id="engineCanvas" width="420" height="420"></canvas>
             </div>   
 
-            <div class="bottom-cards">
-                <div class="card">
-                    <div class="card-title">Project Overview</div>
-                    <p class="card-desc">AST distribution breakdown active</p>
-                    <div class="progress-track">
-                        <div id="healthBar" class="progress-fill"></div>
+            <!---Project Overview with live donut chart-->
+            <div class = "bottom-cards" style="height : auto; min-height: 155px; align-items: stretch;">
+                <div class = "card" style="display: flex; flex-direction: column; justify-content: space-between;">
+
+                    <div class = "card-title">Project Overview</div>
+                    <div style = "display: flex; align-items: center; gap: 12px; margin: 6px 0;">
+
+                        <canvas id = "donutChart" width="68" height="68" style="border: none; background: transparent; box-shadow: none; flex-shrink: 0;"></canvas>
+                        <div id = "donutLegend" style="font-size: 0.74rem; color: #c5b492; line-height: 1.45;">
+                            <div> Functions <span id = "pctFunc">0%</span></div>
+                            <div> Loops <span id = "pctLoop">0%</span></div>
+                            <div> Classes <span id = "pctClass">0%</span></div>
+                            <div> Others <span id = "pctOther">100%</span></div>
+                        </div>
                     </div>
-                    <span class="health-label">Code Health: <span id="healthText" class="status-ok">92%</span></span>
                 </div>
 
-                <div class="card">
-                    <div class="card-title">Diagnostics</div>
-                    <p id="diagnosticMsg" class="diag-ok">No syntax errors detected.</p>
+                <div class = "progress-track" style="margin-top: 4px;">
+                    <div id = "healthBar" class="progress-fill"></div>
                 </div>
+                <span class="health-label">Health: <span id="healthText" class="status-ok">92%</span></span>
             </div>
         </div>
+
+        <!--Diagnostics and Mood-->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <div class="card-title">Diagnostics</div>
+            <p id="diagnosticMsg" class="diag-ok">No syntax errors detected.</p>
+        </div>
+        <div id="gearMascot" style="font-size: 0.85 rem; color: #d4a359; opacity: 0.9;">
+            <span id="mascotMood">Clockwork smiling &amp; aligned</span>
+        </div>
+    </div>
+    
+    <!--Editable Inventor's Notes Box-->
+    <div class="card" style="display : flex; flex-direction : column;">
+        <div class="card-title">Inventor's Notes</div>
+        <textarea id = "inventorNotes" spellcheck = "false" style = "flex: 1; margin-top: 6px; width: 100%; resize: none; background: #121018; color: #e0d0b0; border: 1px solid #3d2d18; border-radius: 5px; padding: 6px 8px; font-family: 'Courier New', Courier, monospace; font-size: 0.76rem; line-height: 1.35;">A beautiful engine...Just like my dreams</textarea>
+
 
 
         <div class="metrics-panel">
@@ -521,8 +545,14 @@ for (let i = 0; i < 5; i++) {
                 <div class="cursor-pos" id="cursorPos">Line 1, Column 1</div>
             </div>
         </div>
-    </div>                        
-
+    </div>
+    
+    <!-- Status Bar at the very bottom with a live session timer-->
+     <footer style = "display: flex; justify-content: space-between; align-items: center; padding: 6px 16px; background: #14111a; border-top: 1px solid #3d2d18; font-size: 0.76rem; color: #a09070;">
+        <span>⚙️ TinkerTick v0.1 - The First Spark</span>
+        <span id="footerStatusText" style="color: #d4a359;">Ready to build something amazing! 💖 </span>
+        <span id="sessionTimer">⏰ 0h 00m</span>
+     </footer>
 
 
 
@@ -554,6 +584,80 @@ for (let i = 0; i < 5; i++) {
                         // Links to the tab list container and '+' button 
                         const tabListEl = document.getElementById('tabList');
                         const newTabBtn = document.getElementById('newTabBtn');
+
+                        // Links to the donut chart canvas, percentage labels, mood text, notes box, and bottom footer
+                        const donutCanvas = document.getElementById('donutChart');
+                        const donutCtx = donutCanvas ? donutCanvas.getContext('2d') : null;  // gets the 2D drawing pen for the mini donut chart
+                        const pctFuncEl = document.getElementById('pctFunc');
+                        const pctLoopEl = document.getElementById('pctLoop');
+                        const pctClassEl = document.getElementById('pctClass');
+                        const pctOtherEl = document.getElementById('pctOther');
+                        const mascotMoodEl = document.getElementById('mascotMood');
+                        const inventorNotesEl = document.getElementById('inventorNotes');
+                        const footerStatusTextEl = document.getElementById('footerStatusText');
+                        const sessionTimerEl = document.getElementById('sessionTimer');
+
+                        // Draws the colorful ring chart showing how much of the code is functions, loops, classes or others
+                        function drawDonutChart(fPct, lPct, cPct, oPct) { 
+                            // Updates the percentage numbers next to the donut chart
+                            if (pctFuncEl) pctFuncEl.textContent = `${fPct}%`;
+                            if (pctLoopEl) pctLoopEl.textContent = `${lPct}%`;
+                            if (pctClassEl) pctClassEl.textContent = `${cPct}%`;
+                            if (pctOtherEl) pctOtherEl.textContent = `${oPct}%`;
+
+                            if (!donutCtx || !donutCanvas) return;  // stops the function if the donut chart canvas isn't found on the page
+
+                            // Pairs each percentage with its own slice color
+                            const slices = [ 
+                                { pct: fPct, color: '#6c8cff' }, // soft blue for functions
+                                { pct: lPct, color: '#d4a359' }, // warm gold for loops
+                                { pct: cPct, color: '#6bbe6b' }, // green for classes
+                                { pct: oPct, color: '#8a7f68' }  // muted bronze for everything else
+                            ];
+
+                            donutCtx.clearRect(0, 0, donutCanvas.width, donutCanvas.height); // wipes the mini canvas clean before redrawing
+                            const cx = donutCanvas.width / 2;
+                            const cy = donutCanvas.height / 2;
+                            const radius = 26;
+                            const lineWidth = 8;
+
+                            let startAngle = -Math.PI / 2; 
+                            slices.forEach((slice) => {
+                                if (slice.pct <= 0) return; // skips any category that is at 0%
+                                const sweep = (slice.pct / 100) * (Math.PI * 2); 
+                                donutCtx.beginPath();
+                                donutCtx.arc(cx, cy, radius, startAngle, startAngle + sweep);
+                                donutCtx.strokeStyle = slice.color;
+                                donutCtx.lineWidth = lineWidth;
+                                donutCtx.stroke();
+                                startAngle += sweep; // moves the starting angle forward for the next slice
+                            });
+                        }
+
+
+                        // Loads saved Inventor's Notes when the app opens and auto-saves whatever you type
+                        if (notesEl) {
+                            const savedNotes = localStorage.getItem('tinkertick_notes');
+                        if (savedNotes !== null) {
+                            notesEl.value = savedNotes;
+                        }
+                        notesEl.addEventListener('input', () => {
+                            localStorage.setItem('tinkertick_notes', notesEl.value);
+                            if (footerStatusEl) footerStatusEl.textContent = 'Inventor notes saved to workshop log.';
+                        });
+                        }
+
+
+                        // Live workshop timer that updates the bottom-right clock every 15 seconds
+                        const startTime = Date.now();
+                        setInterval(() => { 
+                            if (!sessionTimerEl) return;
+                            const elapsedMins = Math.floor((Date.now() - startTime) / 60000);
+                            const hours = Math.floor(elapsedMins / 60);
+                            const mins = String(elapsedMins % 60).padStart(2, '0');
+                            sessionTimerEl.textContent = `⏰ ${hours}h ${mins}m`;
+                        }, 15000); 
+
 
 
                         const FUNC_TYPES = new Set ( [
@@ -608,6 +712,11 @@ for (let i = 0; i < 5; i++) {
 
                             function analyzeCode() {    
                                 try {
+                                    if (!window.parser || typeof window.parser.parseCode !== 'function') {
+                                        throw new Error('Parser bridge (preload,js) not connected');
+                                    }
+
+
                                     const ast = window.parser.parseCode(editor.value);  // sends the text from 'editor.value' to 'preload.js' so Acorn can parse it into a syntax tree (AST). 
                                     const counts = { functions: 0, loops: 0, classes: 0, others: 0 };  
                                     walkAst(ast, counts);  // passes the syntax tree and the 'counts' object into 'walkAst' to count all the functions and loops
@@ -623,6 +732,7 @@ for (let i = 0; i < 5; i++) {
                                     const classPct = Math.round((counts.classes / totalNodes) * 100);
                                     const otherPct = Math.max(0, 100 - funcPct - loopPct - classPct);  // 'Math.max()' ensures otherPct never drops below 0 
 
+                                    drawDonutChart(funcPct, loopPct, classPct, otherPct);
 
                                     // Updates the AST Breakdown card text 
                                     astSummaryEl.textContent = `F: ${counts.functions} | L: ${counts.loops} | C: ${counts.classes} | O: ${counts.others}`;
@@ -670,6 +780,8 @@ for (let i = 0; i < 5; i++) {
                                     gearSpeed = 0;
                                     gearColor = '#e05a5a';
 
+                                    drawDonutChart(0, 0, 0, 100); // Resets donut chart to 100% Others when code has a syntax error
+
 
                                 // Shows the exact Acorn error message and drops the health bar to 30%
                                 const cleanError = err.message.split(' (')[0];
@@ -680,9 +792,12 @@ for (let i = 0; i < 5; i++) {
                                 healthText.textContent = '30%';
                                 healthText.className = 'status-err';
 
+                                if (mascotMoodEl) mascotMoodEl.textContent = 'Gear jammed - check syntax!';
+                                if (footerStatusEl) footerStatusEl.textContent = 'Syntax fault detected in active module.';
+
                                 ineffaSpeech.textContent = "Oops! A mechanical jam in the code! Let's check that syntax. ⚠️";
                                 }
-                            }
+                            } 
 
 
                             editor.addEventListener('input', analyzeCode);
@@ -691,14 +806,19 @@ for (let i = 0; i < 5; i++) {
                             // Connects the Run and Build buttons without using inline onclick attributes
                             runBtn.addEventListener('click', () => { 
                                 analyzeCode();
-                                diagnosticMsg.textContent = 'Test run completed.' ;
-                                diagnosticMsg.className = 'diag-ok';
+                                if (statusEl.textContent === 'Ready') {
+                                    diagnosticMsg.textContent = 'Test run completed.' ;
+                                diagnosticMsg.className = 'diag-ok'; 
+                                }
                             });
 
 
                             buildBtn.addEventListener('click', () => {
+                                analyzeCode();
+                                if (statusEl.textContent === 'Ready') {
                                 diagnosticMsg.textContent = 'Build package created.';
                                 diagnosticMsg.className = 'diag-ok';
+                                }
                             }); 
 
 
@@ -722,6 +842,7 @@ for (let i = 0; i < 5; i++) {
 
 
                                 editor.value = formatted;
+                                syncActiveTab();
                                 analyzeCode();
 
                                 // Updates the Diagnostics card when code is formatted.
@@ -797,7 +918,7 @@ for (let i = 0; i < 5; i++) {
                                     tabCounter++;
                                     const newId = `tab-${tabCounter}`;
                                     const title = `module_${tabCounter}.js`;
-                                    const starterCode = `// ${title}\nfunction runTask () {\n return ${tabCounter};\n}n`;
+                                    const starterCode = `// ${title}\nfunction runTask () {\n return ${tabCounter};\n}\n`;
 
                                     tabs.push({ id: newId, title, content: starterCode });
                                     activeTabId = newId;
@@ -858,9 +979,6 @@ for (let i = 0; i < 5; i++) {
                             ctx.closePath();
                             ctx.stroke();
 
-                            
-                            ctx.beginPath();
-                            ctx.stroke();
 
                             ctx.beginPath();  
                             ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);  // draws a full circle in the middle that is 35% of the gear's size.
@@ -898,5 +1016,4 @@ for (let i = 0; i < 5; i++) {
                         </body>
                         </html>
 
-
-                        
+                  
